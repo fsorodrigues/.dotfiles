@@ -153,3 +153,10 @@ keymap.set(
   ":%s/\\s$//<CR>:nohl<CR>",
   { desc = "Clean trailing spaces" }
 )
+
+keymap.set(
+  "n",
+  "<leader>cel",
+  ":g/^$/d<CR>:nohl<CR>",
+  { desc = "Clean empty lines" }
+)
