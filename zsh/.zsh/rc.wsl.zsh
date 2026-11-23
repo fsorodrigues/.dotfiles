@@ -14,3 +14,7 @@ SSH_KEYS=(
 if (( ${#SSH_KEYS[@]} > 0 )); then
   _dotfiles_load_ssh_keys_keychain "${SSH_KEYS[@]}"
 fi
+
+if (( $+commands[explorer.exe] )); then
+  alias ofd="explorer.exe ."
+fi
