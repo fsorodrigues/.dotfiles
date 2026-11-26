@@ -54,32 +54,61 @@ vim.lsp.config("ty", {
   workspace_required = true,
 })
 
+vim.lsp.config("dbt", {
+  filetypes = { "sql", "dbt" },
+  cmd = function(dispatchers, config)
+    return vim.lsp.rpc.start({ "dbt", "lsp" }, dispatchers, {
+      cwd = config.cmd_cwd or config.root_dir,
+      env = config.cmd_env,
+    })
+  end,
+  handlers = {
+    ["textDocument/rename"] = function(err, result, ctx)
+      if err or not result then
+        return
+      end
+
+      local client = vim.lsp.get_client_by_id(ctx.client_id)
+      if not client then
+        return
+      end
+
+      for _, change in ipairs(result.documentChanges or {}) do
+        if change.kind == "rename" then
+          local response = client:request_sync(
+            "workspace/willRenameFiles",
+            { files = { { oldUri = change.oldUri, newUri = change.newUri } } },
+            10000,
+            ctx.bufnr
+          )
+
+          if not response or response.err or not response.result then
+            vim.notify(
+              "dbt: could not update references for the model rename",
+              vim.log.levels.ERROR
+            )
+            return
+          end
+
+          vim.lsp.util.apply_workspace_edit(
+            response.result,
+            client.offset_encoding
+          )
+        end
+      end
+
+      vim.lsp.util.apply_workspace_edit(result, client.offset_encoding)
+    end,
+  },
+})
+
 local enabled_servers = {
   "lua_ls",
   "gopls",
   "ty",
   "svelte",
   "tailwindcss",
+  "dbt",
 }
-
-local dbt_ls_bin = vim.env.DBT_LS_BIN
-if not dbt_ls_bin or dbt_ls_bin == "" then
-  dbt_ls_bin = vim.fn.exepath("dbt-ls")
-end
-
-if dbt_ls_bin ~= "" and vim.fn.executable(dbt_ls_bin) == 1 then
-  vim.lsp.config("dbt-ls", {
-    cmd = {
-      dbt_ls_bin,
-      "--log-level",
-      "trace",
-    },
-    filetypes = { "sql" },
-    root_markers = { "dbt_project.yml", "dbt_project.yaml" },
-    workspace_required = true,
-  })
-
-  table.insert(enabled_servers, "dbt-ls")
-end
 
 vim.lsp.enable(enabled_servers)

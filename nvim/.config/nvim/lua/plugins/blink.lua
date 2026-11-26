@@ -15,6 +15,21 @@ return {
     snippets = { preset = "luasnip" },
     sources = {
       default = { "lsp", "snippets", "path", "buffer" },
+      providers = {
+        lsp = {
+          transform_items = function(_, items)
+            local function_kind = require("blink.cmp.types").CompletionItemKind.Function
+
+            for _, item in ipairs(items) do
+              if item.client_name == "dbt" and item.kind == function_kind then
+                item.score_offset = (item.score_offset or 0) - 50
+              end
+            end
+
+            return items
+          end,
+        },
+      },
     },
     completion = {
       menu = {
