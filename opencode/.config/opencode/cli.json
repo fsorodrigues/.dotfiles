@@ -5,6 +5,7 @@
   },
   "keybinds": {
     "leader": "ctrl+o",
+    "app.exit": "ctrl+d,<leader>q",
     "input.newline": "return",
     "input.submit": "shift+return,ctrl+return,alt+return,super+return"
   },
