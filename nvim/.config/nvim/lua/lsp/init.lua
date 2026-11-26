@@ -1,4 +1,10 @@
 -- LUA
+vim.filetype.add({
+  extension = {
+    gotmpl = "gotmpl",
+  },
+})
+
 vim.lsp.config("lua_ls", {
   settings = {
     Lua = {
