@@ -1,3 +1,5 @@
+local utils = require("lsp.utils")
+
 -- LUA
 vim.filetype.add({
   extension = {
@@ -63,42 +65,7 @@ vim.lsp.config("dbt", {
     })
   end,
   handlers = {
-    ["textDocument/rename"] = function(err, result, ctx)
-      if err or not result then
-        return
-      end
-
-      local client = vim.lsp.get_client_by_id(ctx.client_id)
-      if not client then
-        return
-      end
-
-      for _, change in ipairs(result.documentChanges or {}) do
-        if change.kind == "rename" then
-          local response = client:request_sync(
-            "workspace/willRenameFiles",
-            { files = { { oldUri = change.oldUri, newUri = change.newUri } } },
-            10000,
-            ctx.bufnr
-          )
-
-          if not response or response.err or not response.result then
-            vim.notify(
-              "dbt: could not update references for the model rename",
-              vim.log.levels.ERROR
-            )
-            return
-          end
-
-          vim.lsp.util.apply_workspace_edit(
-            response.result,
-            client.offset_encoding
-          )
-        end
-      end
-
-      vim.lsp.util.apply_workspace_edit(result, client.offset_encoding)
-    end,
+    ["textDocument/rename"] = utils.dbt_rename_handler,
   },
 })
 
