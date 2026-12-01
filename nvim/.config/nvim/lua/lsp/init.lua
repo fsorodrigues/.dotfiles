@@ -57,13 +57,6 @@ vim.lsp.config("ty", {
 })
 
 vim.lsp.config("dbt", {
-  filetypes = { "sql", "dbt" },
-  cmd = function(dispatchers, config)
-    return vim.lsp.rpc.start({ "dbt", "lsp" }, dispatchers, {
-      cwd = config.cmd_cwd or config.root_dir,
-      env = config.cmd_env,
-    })
-  end,
   handlers = {
     ["textDocument/rename"] = utils.dbt_rename_handler,
   },
