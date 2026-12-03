@@ -16,4 +16,9 @@ if ! (( $+commands[go] )) && [[ -x "/usr/local/go/bin/go" ]]; then
   path+=("/usr/local/go/bin")
 fi
 
+# Snowflake config
+# Cortex CLI completion (disable via /settings in cortex)
+[[ -s ~/.zsh/completions/cortex.zsh ]] && source ~/.zsh/completions/cortex.zsh
+export SNOWFLAKE_HOME="$HOME/.config/snowflake"
+
 export BROWSER="wslview"
